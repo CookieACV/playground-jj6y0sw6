@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Make a game</title>
+<meta name="claude:search" content="A step-by-step tutorial on making a game with HTML and JavaScript. In ten short steps you type code, run it and build a catch game from an empty screen, with each step checked for you. Bright yellow and plum page with a code editor beside the running game. Similar to a Codecademy exercise or a coding course.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700&family=Nunito:wght@400;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffd23f,#2b1036);--ink:light-dark(#2b1036,#fff1c9);--btn:light-dark(#2b1036,#ffd23f);--btnink:light-dark(#fff,#2b1036);--hot:#d92b4b;--ed:#2b1036;--edge:light-dark(#2b1036,#7d5a90)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+header,main{max-width:1240px;margin:auto;padding:16px max(16px,3vw)}
+header{display:flex;flex-wrap:wrap;gap:10px 28px;align-items:center;justify-content:space-between}
+h1,h2{font-family:"Baloo 2",Nunito,sans-serif;line-height:1.05;margin:0}
+h1{font-size:34px}h2{font-size:30px;margin-bottom:8px}
+nav{display:flex;flex-wrap:wrap;gap:4px}
+button{font:700 16px Nunito,system-ui,sans-serif;min-height:44px;padding:8px 18px;border-radius:22px;border:2px solid var(--edge);background:transparent;color:var(--ink);cursor:pointer}
+button:focus-visible,textarea:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+nav button{width:44px;padding:0}
+nav button.ok{background:var(--btn);color:var(--btnink)}
+nav button[aria-current]{background:var(--hot);border-color:var(--hot);color:#fff}
+.win{background:var(--hot);border-color:var(--hot);color:#fff}
+main{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:20px 28px;align-items:start;padding-bottom:48px}
+#text p{margin:0 0 10px;max-width:68ch}
+#text{grid-column:1/-1}
+code{font:.92em ui-monospace,Menlo,Consolas,monospace;background:light-dark(#fff3c0,#472456);padding:1px 5px;border-radius:5px;overflow-wrap:anywhere}
+pre{overflow-x:auto;margin:0 0 10px;padding:12px 14px;border-radius:10px;background:light-dark(#fff3c0,#472456)}pre code{padding:0;background:none}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 8px 8px 16px;background:var(--ed);color:#fff1c9;border:2px solid var(--edge);border-bottom:0;border-radius:14px 14px 0 0}
+#run{display:flex;align-items:center;justify-content:center;gap:10px;min-width:130px;min-height:48px;font-size:20px;background:var(--hot);border-color:var(--hot);color:#fff}
+#run:hover{background:#b81f3b}#run:focus-visible{outline-color:#ffd23f}
+.ed{display:flex;background:var(--ed);border:2px solid var(--edge);border-radius:0 0 14px 14px;overflow:hidden;height:400px}
+#nums,#code,#paint{font:16px/24px ui-monospace,Menlo,Consolas,monospace;padding:14px 10px;margin:0}
+#nums{color:#b79cc4;text-align:right;overflow:hidden;white-space:pre;flex:none;background:none;border-radius:0}
+.pad{position:relative;flex:1;overflow:hidden}
+#nums b{color:#fff;background:var(--hot);border-radius:4px;padding:0 3px;margin-right:-3px}
+#paint{position:absolute;inset:0;overflow:hidden;white-space:pre;background:none;border-radius:0;color:#fff1c9;pointer-events:none}
+#paint .t{color:#ff9fb0}#paint .s{color:#ffd23f}#paint .k{color:#8fd8ff}#paint .c{color:#b79cc4}#paint .h{background:#ffd23f;color:#2b1036;border-radius:4px}
+.fish{position:fixed;z-index:9;font-size:30px;pointer-events:none}
+#code{position:absolute;inset:0;width:100%;height:100%;border:0;background:transparent;color:transparent;resize:none;white-space:pre;overflow:auto;caret-color:#ffd23f}
+#code:focus-visible{outline-offset:-3px}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+#keys{display:none}#keys button{min-width:44px;padding:0 8px;font-family:ui-monospace,monospace}
+@media(pointer:coarse){#keys{display:flex}}
+iframe{display:block;width:100%;height:466px;border:2px solid var(--edge);border-radius:14px;background:#fff}
+#test{position:absolute;width:300px;height:300px;left:-9999px;visibility:hidden}
+#out{margin-top:12px}#out ul{list-style:none;padding:0;margin:0}#out li{padding:3px 0}#out b{display:inline-block;min-width:74px}
+#err{margin:0 0 8px;padding:10px 14px;border-radius:10px;background:var(--hot);color:#fff;overflow-wrap:anywhere}
+@media(max-width:640px){main{grid-template-columns:minmax(0,1fr)}.ed{height:350px}iframe{height:400px}}
+</style>
+</head>
+<body>
+<header><h1>Make a game</h1><nav id="nav" aria-label="Steps"></nav></header>
+<main>
+  <section id="text" aria-live="polite"></section>
+  <section>
+    <div class="bar"><strong>Your code</strong><button id="run"><svg width="16" height="18" viewBox="0 0 16 18" aria-hidden="true"><path d="M1 1l14 8-14 8z" fill="currentColor"/></svg><span>Run</span></button></div>
+    <div class="ed"><pre id="nums" aria-hidden="true"></pre><div class="pad"><pre id="paint" aria-hidden="true"></pre><textarea id="code" aria-label="Your code" wrap="off" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off"></textarea></div></div>
+    <div class="row" id="keys" aria-label="Symbol keys"></div>
+    <div class="row"><button id="hint">Hint</button><button id="answer">Show answer</button><button id="reset">Start over</button><button id="undo" hidden>Bring back my code</button></div>
+    <div id="help" aria-live="polite"></div>
+  </section>
+  <section>
+    <iframe id="view" title="Your game, running" sandbox="allow-scripts"></iframe>
+    <div id="out" aria-live="polite"></div>
+    <div class="row"><button id="next">Next step</button><button id="copy" hidden>Copy my game</button></div>
+  </section>
+</main>
+<iframe id="test" title="Checker" sandbox="allow-scripts" aria-hidden="true" tabindex="-1"></iframe>
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const HOLE = '// Write your code here';
+
+// The game so far, as pieces. Each step's starter is made from the pieces already explained.
+const page = js => `<canvas id="game" width="320" height="360"></canvas>
+
+<script>
+const canvas = document.getElementById("game");
+const pen = canvas.getContext("2d");
+pen.font = "40px sans-serif";
+pen.textAlign = "center";
+${js}
+<\/script>
+`;
+const ind = (t, n = 1) => t.split('\n').map(l => l && '  '.repeat(n) + l).join('\n');
+const SKY = 'pen.fillStyle = "skyblue";\npen.fillRect(0, 0, 320, 360);';
+const MOVE = 'fishY = fishY + 4;';
+const AGAIN = 'if (fishY > 360) {\n  fishY = 0;\n  fishX = Math.random() * 320;\n}';
+const STEER = 'canvas.addEventListener("pointermove", function (event) {\n  x = event.offsetX;\n});';
+const CATCH = 'if (Math.abs(fishX - x) < 40 && Math.abs(fishY - 320) < 30) {\n  score = score + 1;\n  fishY = 0;\n  fishX = Math.random() * 320;\n}';
+const BOMB = 'pen.fillText("💣", bombX, bombY);\nbombY = bombY + 3;\nif (bombY > 360) {\n  bombY = 0;\n  bombX = Math.random() * 320;\n}';
+const BOOM = 'if (Math.abs(bombX - x) < 40 && Math.abs(bombY - 320) < 30) {\n  over = true;\n}';
+const SCORE = 'pen.fillStyle = "black";\npen.fillText("Score: " + score, 160, 40);';
+const OVER = 'if (over) {\n  pen.fillText("Game over!", 160, 180);\n  return;\n}';
+const REPLAY = 'canvas.addEventListener("pointerdown", function () {\n  if (over) {\n    over = false;\n    score = 0;\n    bombY = 0;\n  }\n});';
+const loop = (...parts) => 'function loop() {\n' + ind(parts.join('\n\n')) + '\n}\n\nsetInterval(loop, 20);';
+const cat = x => `pen.fillText("🐱", ${x}, 320);`;
+const fish = x => `pen.fillText("🐟", ${x}, fishY);`;
+const FULL = 'let x = 160;\nlet fishX = 160;\nlet fishY = 0;\nlet score = 0;\nlet bombX = 60;\nlet bombY = 0;\nlet over = false;';
+const FASTER = c => c.replace('fishY + 4', 'fishY + speed').replace('bombY + 3', 'bombY + speed');
+const show = t => `<pre><code>${esc(t)}</code></pre>`;
+
+// Each step: title, text, starter, answer (fills the hole), hint, labels + a check that runs inside the learner's game.
+const steps = [
+ {h:'Paint the background', p:`<p>A <code>canvas</code> is an empty picture, and <code>pen</code> draws on it. Yours is 320 wide and 360 tall. To paint, choose a colour, then fill a rectangle: how far across it starts, how far down, its width and its height.</p>${show('pen.fillStyle = "tomato";\npen.fillRect(0, 0, 100, 50);')}<p><strong>Your turn:</strong> fill the <strong>whole</strong> canvas with a colour you like, then press Run.</p>`,
+  start: page('\n' + HOLE), ans: SKY,
+  hint:'Keep the two zeros. Change the last two numbers to the width and height of the canvas.',
+  labels:['You painted a colour','It covers the whole canvas'], test: () => { const c = drawn.filter(d => d.k === 'fillRect' && d.color !== '#000000'); return [c.length > 0, c.some(d => d.a[0] <= 0 && d.a[1] <= 0 && d.a[2] >= 320 && d.a[3] >= 360)]; }},
+ {h:'Draw your player', p:`<p>An emoji is text, so the pen can write it. The numbers are the position: how far <strong>across</strong>, then how far <strong>down</strong>. In games, 0 down is the <strong>top</strong>, and bigger numbers are lower.</p>${show('pen.fillText("🐱", 50, 60);')}<p><strong>Your turn:</strong> put a player in the middle, near the bottom: 160 across and 320 down. Any emoji will do.</p>`,
+  start: page('\n' + SKY + '\n' + HOLE), ans: cat(160),
+  hint:'Copy the example and change only the two numbers.',
+  labels:['You drew a player','It is in the middle, near the bottom'], test: () => { const c = drawn.filter(d => d.k === 'fillText'); return [c.length > 0, c.some(d => Math.abs(d.a[1] - 160) <= 20 && Math.abs(d.a[2] - 320) <= 25)]; }},
+ {h:'Make something move', p:`<p>Games move like a flip book: wipe the picture, draw everything again in a slightly new place, and repeat. That is the <strong>game loop</strong>. Here <code>setInterval</code> runs <code>loop</code> every 20 milliseconds, which is 50 times a second.</p><p>I've moved your drawing into the loop and added a fish. <code>fishY</code> is how far down it is, but it never changes, so the fish is stuck at the top.</p><p><strong>Your turn:</strong> write one line that adds 4 to <code>fishY</code>. For example, this adds 1 to a score:</p>${show('score = score + 1;')}`,
+  start: page('\nlet fishY = 0;\n\n' + loop(SKY, cat(160) + '\n' + fish(160), HOLE)), ans: MOVE,
+  hint:'Use <code>fishY</code> on both sides of the <code>=</code>. The Y is a capital letter.',
+  labels:['The fish moves down'], test: async () => { const a = fishY; await new Promise(r => setTimeout(r, 150)); return [fishY > a]; }},
+ {h:'Bring it back', p:`<p>Your fish falls off the bottom and is gone. You need a new one each time, in a surprise place. <code>Math.random()</code> gives a number between 0 and 1, so this gives one between 0 and 100:</p>${show('Math.random() * 100')}<p><strong>Your turn:</strong> <code>if</code> <code>fishY</code> is more than 360, set <code>fishY</code> back to 0 and set <code>fishX</code> to a random place across the 320-wide canvas.</p>${show('if (something > 10) {\n  // do this\n}')}`,
+  start: page('\nlet fishX = 160;\nlet fishY = 0;\n\n' + loop(SKY, cat(160) + '\n' + fish('fishX'), MOVE, HOLE)), ans: AGAIN,
+  hint:'You need two lines between the curly brackets: one for <code>fishY</code> and one for <code>fishX</code>. For the random place, multiply by 320.',
+  labels:['The fish goes back to the top','It comes back in a new place'], test: async () => { const w = () => new Promise(r => setTimeout(r, 80)); const seen = new Set(); let top = true; for (let i = 0; i < 3; i++) { fishY = 400; await w(); if (fishY >= 400) top = false; seen.add(fishX); } return [top, top && seen.size > 1 && [...seen].every(v => v >= 0 && v <= 320)]; }},
+ {h:'Control your player', p:`<p>The player is now drawn at <code>x</code>. Change <code>x</code>, and the player moves. The browser can tell you whenever a mouse or finger moves over the canvas, and <code>event.offsetX</code> says how far across it is.</p>${show('canvas.addEventListener("pointermove", function (event) {\n  // this runs on every move\n});')}<p><strong>Your turn:</strong> add this, and inside it set <code>x</code> to <code>event.offsetX</code>.</p>`,
+  start: page('\nlet x = 160;\nlet fishX = 160;\nlet fishY = 0;\n\n' + loop(SKY, cat('x') + '\n' + fish('fishX'), MOVE, AGAIN) + '\n\n' + HOLE), ans: STEER,
+  hint:'Replace the comment in the example with <code>x = event.offsetX;</code>',
+  labels:['The player follows the pointer'], test: () => { const go = n => { for (const t of ['pointermove','mousemove']) canvas.dispatchEvent(new PointerEvent(t, {bubbles:true, clientX: canvas.getBoundingClientRect().left + n, clientY: 50})); return Math.abs(x - n) < 4; }; const a = go(60), b = go(210); return [a && b]; }},
+ {h:'Catch the fish', p:`<p>Two things touch when they are close both across <strong>and</strong> down. <code>Math.abs</code> gives the size of a gap, whichever side it is on, and <code>&amp;&amp;</code> means "and". This is true when the fish touches your player:</p>${show('Math.abs(fishX - x) < 40 && Math.abs(fishY - 320) < 30')}<p>I've added a <code>score</code> and a line that shows it.</p><p><strong>Your turn:</strong> write an <code>if</code> with that test. Inside it, add 1 to <code>score</code>, then send the fish back to the top in a new place, as you did in step 4.</p>`,
+  start: page('\nlet x = 160;\nlet fishX = 160;\nlet fishY = 0;\nlet score = 0;\n\n' + loop(SKY, SCORE, cat('x') + '\n' + fish('fishX'), MOVE, AGAIN, HOLE) + '\n\n' + STEER), ans: CATCH,
+  hint:'Put the whole test inside the round brackets: <code>if (...) {</code>. If the score races up, the fish is not being sent back to the top.',
+  labels:['Missing the fish scores nothing','Catching it scores exactly 1','A caught fish goes back to the top'], test: async () => { const w = () => new Promise(r => setTimeout(r, 90)); score = 0; x = 300; fishX = 20; fishY = 280; await w(); const miss = score === 0; score = 0; x = 160; fishX = 160; fishY = 280; await new Promise(r => { let n = 0; const t = setInterval(() => { if (score > 0 || ++n > 60) { clearInterval(t); r(); } }, 10); }); const y = fishY, got = score > 0; return [miss, got && score === 1, got && y < 200]; }},
+ {h:'Add some danger', p:`<p>A game needs a way to lose. I've added a bomb that falls just like the fish, and a variable called <code>over</code>. It is <code>false</code> while you play. When it becomes <code>true</code>, the loop writes "Game over!" and <code>return</code> stops it there, so everything freezes.</p><p><strong>Your turn:</strong> if the <strong>bomb</strong> touches your player, set <code>over</code> to <code>true</code>. The test is almost the same as the one for the fish.</p>`,
+  start: page('\n' + FULL + '\n\n' + loop(SKY, SCORE, OVER, cat('x') + '\n' + fish('fishX'), MOVE, AGAIN, CATCH, BOMB, HOLE) + '\n\n' + STEER), ans: BOOM,
+  hint:'Copy the fish test, and change <code>fishX</code> to <code>bombX</code> and <code>fishY</code> to <code>bombY</code>. Write <code>true</code> without quotes.',
+  labels:['Dodging the bomb keeps you playing','Touching it ends the game'], test: async () => { const w = () => new Promise(r => setTimeout(r, 120)); over = false; x = 300; bombX = 20; bombY = 290; await w(); const safe = !over; over = false; x = 160; bombX = 160; bombY = 290; await w(); return [safe, over === true]; }},
+ {h:'Play again', p:`<p>Right now you have to press Run to play again. Real games let you tap. A tap or click is called <code>pointerdown</code>, and it works like <code>pointermove</code> did.</p><p>To start again, put things back how they began. But only when the game is over, or every tap would wipe your score.</p><p><strong>Your turn:</strong> on <code>pointerdown</code>, if <code>over</code> is true, set <code>over</code> to <code>false</code>, <code>score</code> to 0 and <code>bombY</code> to 0.</p>${show('if (over) {\n  // put things back\n}')}`,
+  start: page('\n' + FULL + '\n\n' + loop(SKY, SCORE, OVER, cat('x') + '\n' + fish('fishX'), MOVE, AGAIN, CATCH, BOMB, BOOM) + '\n\n' + STEER + '\n\n' + HOLE), ans: REPLAY,
+  hint:'Start from the <code>pointermove</code> code just above. Change the event name, then put the <code>if</code> inside it.',
+  labels:['Tapping after a game over starts again','The score goes back to 0','The bomb goes back to the top','Tapping while you play changes nothing'], test: () => { const tap = () => { for (const t of ['pointerdown','click']) canvas.dispatchEvent(new PointerEvent(t, {bubbles:true})); }; over = false; score = 3; tap(); const keep = score === 3 && over === false; over = true; score = 5; bombY = 320; tap(); const on = over === false; return [on, on && score === 0, on && bombY < 100, on && keep]; }},
+ {h:'Make it harder', p:`<p>Good games start easy and get harder. The fish and the bomb now both move by a variable called <code>speed</code>, which starts at 4. Tapping to play again puts it back to 4.</p><p><strong>Your turn:</strong> each time you catch a fish, add a little to <code>speed</code>. Try <code>0.3</code>, then play and see if it feels right. Changing numbers until a game feels fun is a big part of making games.</p>`,
+  start: page('\n' + FULL + '\nlet speed = 4;\n\n' + FASTER(loop(SKY, SCORE, OVER, cat('x') + '\n' + fish('fishX'), MOVE, AGAIN, CATCH.replace('score + 1;', 'score + 1;\n  ' + HOLE), BOMB, BOOM)) + '\n\n' + STEER + '\n\n' + REPLAY.replace('bombY = 0;', 'bombY = 0;\n    speed = 4;')), ans: 'speed = speed + 0.3;',
+  hint:'It has the same shape as <code>score = score + 1;</code>',
+  labels:['Catching a fish speeds things up'], test: async () => { over = false; bombX = 20; bombY = 0; x = 200; fishX = 200; fishY = 285; const a = speed; await new Promise(r => setTimeout(r, 120)); return [speed > a]; }},
+ {h:'Now make it your game', p:`<p>You built a whole game: drawing, a loop, movement, controls, touching, a score, a way to lose, and getting harder. Most simple games are made of these same pieces.</p><p><strong>Easy:</strong> change the emojis, the colour and the speeds.<br><strong>Medium:</strong> win when <code>score</code> reaches 20. Remember the best score in a new variable.<br><strong>Hard:</strong> start with three lives. Add a second bomb, or a gold star worth 5 points.</p><p>Copy my game gives you the whole thing. Paste it into a file called <code>game.html</code> and open it in a browser: it works without this tutorial.</p>`,
+  start: page('\n' + FULL + '\nlet speed = 4;\n\n' + FASTER(loop(SKY, SCORE, OVER, cat('x') + '\n' + fish('fishX'), MOVE, AGAIN, CATCH.replace('score + 1;', 'score + 1;\n  speed = speed + 0.3;'), BOMB, BOOM)) + '\n\n' + STEER + '\n\n' + REPLAY.replace('bombY = 0;', 'bombY = 0;\n    speed = 4;')), fix:null,
+  hint:'To win: inside the loop, use <code>if (score >= 20)</code>, write "You win!" with <code>pen.fillText</code>, then <code>return</code>, just like the game over part. For lives: make <code>let lives = 3;</code>, take 1 away when the bomb hits and send the bomb back to the top, and set <code>over</code> only when <code>lives</code> is 0.',
+  labels:[], test: () => []}
+];
+const solve = s => s.fix ? s.fix(s.start) : s.start.replace(/^( *)\/\/ Write your code here/m, (_, sp) => s.ans.split('\n').map(l => sp + l).join('\n'));
+
+let S = {at:0, code:{}, ok:{}, v:2}, checked = false, errLine = 0, typing, stash = null, run = 0, timer, result = null, error = null;
+const save = () => { try { localStorage.setItem('make-a-game', JSON.stringify(S)); } catch {} };
+
+const LOOK = '<style>body{margin:0;padding:16px 0;background:#2b1036}canvas{display:block;margin:auto;background:#fff;touch-action:none;cursor:pointer}</style>';
+// Everything added goes on line 1, so error line numbers match the editor.
+function doc(code, id, test) {
+  code = code.replace(/(<script\b[^>]*>)([\s\S]*?)(<\/script>)/gi, (_, a, js, z) =>
+    a + js.replace(/\b(?:for|while)\s*\([^{}]*?\)\s*\{/g, m => m + '__tick();') + z);
+  const boot = `const id=${id},say=o=>parent.postMessage({...o,id,game:1},'*');let n=0;
+    window.__tick=()=>{if(!n)setTimeout(()=>n=0);if(++n>50000)throw Error('This loop never stops. Check its condition.')};
+    addEventListener('error',e=>say({err:e.message,line:e.lineno}));
+    ${test ? `window.drawn=[];const C=CanvasRenderingContext2D.prototype;for(const k of ['fillRect','fillText']){const f=C[k];C[k]=function(...a){if(drawn.length<500)drawn.push({k,a,color:this.fillStyle});return f.apply(this,a)}}const si=setInterval;window.setInterval=(f,t)=>si(f,t/10);
+    addEventListener('load',async()=>{let r;try{r=await(${test})(s=>document.querySelector(s))}catch(e){r=[]}say({r})});`
+    : ''}`;
+  return '<!DOCTYPE html><meta charset="utf-8">' + LOOK + '<script>{' + boot.replace(/\n\s*/g,' ') + '}<\/script>' + code;
+}
+
+function drawNav() {
+  $('nav').innerHTML = steps.map((s, i) => `<button data-i="${i}" class="${S.ok[i] ? 'ok' : ''}" ${i === S.at ? 'aria-current="step"' : ''} aria-label="Step ${i+1}: ${s.h}${S.ok[i] ? ', done' : ''}">${i+1}</button>`).join('');
+}
+function drawOut() {
+  const s = steps[S.at], pass = result && s.labels.length && s.labels.every((_, i) => result[i]);
+  $('out').innerHTML = (error ? `<p id="err">${esc(error)}</p>` : '') +
+    (result ? `<ul>${s.labels.map((l, i) => `<li><b>${result[i] ? 'Done' : 'Not yet'}</b>${l}</li>`).join('')}</ul>` : '') +
+    (pass ? '<p><strong>That works! Try it in your game, then go on.</strong></p>' : '');
+  if (pass && !S.ok[S.at]) { S.ok[S.at] = 1; save(); drawNav(); party(); }
+  $('next').className = pass ? 'win' : '';
+}
+// Colour the code: a painted copy sits behind the see-through text box.
+const paint = c => c.replace(/(\/\/ Write your code here|\/\* Write your style here \*\/)|(\/\/.*|\/\*[\s\S]*?\*\/|<!--[\s\S]*?-->)|("[^"\n]*"?)|(<\/?[a-z][\w-]*|\/?>(?=[^=]|$)(?! *\d))|\b(const|let|function|if|else|for|while|return|true|false)\b|[&<>]/gi,
+  (m, h, c, s, t, k) => { const n = h ? 'h' : c ? 'c' : s ? 's' : t ? 't' : k ? 'k' : ''; return n ? `<span class="${n}">${esc(m)}</span>` : esc(m); });
+function lines() {
+  const c = $('code').value;
+  $('nums').innerHTML = c.split('\n').map((_, i) => i + 1 === errLine ? `<b>${i + 1}</b>` : i + 1).join('\n') + '\n\n';
+  $('paint').innerHTML = paint(c) + '\n\n';
+  sync();
+}
+function sync() {
+  $('nums').scrollTop = $('paint').scrollTop = $('code').scrollTop;
+  $('paint').scrollLeft = $('code').scrollLeft;
+}
+// Bring the line to edit into view and select it, so typing replaces it.
+function aim() {
+  const t = $('code'), c = t.value, h = HOLE, i = c.indexOf(h);
+  t.scrollLeft = 0;
+  t.scrollTop = i < 0 ? 0 : Math.max(0, (c.slice(0, i).split('\n').length - 7) * 24);
+  if (i >= 0) t.setSelectionRange(i, i + h.length);
+  sync();
+}
+function party() {
+  if (matchMedia('(prefers-reduced-motion:reduce)').matches) return;
+  const b = $('view').getBoundingClientRect();
+  for (let i = 0; i < 14; i++) {
+    const f = document.createElement('span'); f.className = 'fish'; f.textContent = '🐟'; f.setAttribute('aria-hidden', 'true');
+    f.style.left = b.left + b.width / 2 - 15 + 'px'; f.style.top = b.top + b.height / 2 + 'px'; document.body.append(f);
+    const x = (i / 13 - .5) * b.width * .9, y = -80 - (i * 53 % 110);
+    f.animate([{transform:'none',opacity:1},{transform:`translate(${x * .6}px,${y}px) rotate(${x}deg)`,opacity:1,offset:.4},{transform:`translate(${x}px,170px) rotate(${x * 2}deg)`,opacity:0}], {duration:1300,easing:'ease-out'}).onfinish = () => f.remove();
+  }
+}
+// Say what a browser error usually means.
+function plain(m) {
+  let x;
+  if (x = m.match(/(\w+) is not defined|Can't find variable: (\w+)/)) return `JavaScript doesn't know "${x[1] || x[2]}". Check the spelling and capitals. If it's text to show, put quotes around it.`;
+  if (x = m.match(/'(\w+)' has already been declared/)) return `"${x[1]}" is made twice. Remove one of the let or const lines.`;
+  if (/Invalid or unexpected token|unterminated|string literal|Unexpected EOF/i.test(m)) return 'Something here is not closed. Check for a missing quote " at the end of your text.';
+  if (/missing \)|end of input|Unexpected token|Unexpected identifier|missing \}/i.test(m)) return 'The punctuation is off here or on the line above. Check that every ( and { has its partner, and that text is in quotes.';
+  if (/ of null|null is not/i.test(m)) return 'This line uses something that is not on the page. Check that the id matches exactly.';
+  if (/constant|readonly/i.test(m)) return 'A const cannot be changed. Use let for a value that changes.';
+  if (/is not a function/i.test(m)) return 'That command does not exist. Check its spelling and capital letters.';
+  return m;
+}
+function setCode(c) { $('code').value = c; S.code[S.at] = c; save(); lines(); }
+function swap(c) { stash = $('code').value; setCode(c); $('undo').hidden = false; aim(); go(false); }
+function go(check) {
+  clearTimeout(typing); checked = check; errLine = 0; lines();
+  const c = $('code').value; run++; result = error = null; clearTimeout(timer); drawOut();
+  $('view').srcdoc = doc(c, run);
+  if (check && steps[S.at].labels.length) {
+    $('test').srcdoc = doc(c, run, steps[S.at].test.toString());
+    timer = setTimeout(() => { if (!result) { error = error || 'Your page did not finish loading. Check that every tag and quote is closed.'; drawOut(); } }, 3000);
+  }
+}
+function open(i) {
+  S.at = i; stash = null; $('undo').hidden = true; $('help').innerHTML = '';
+  const s = steps[i];
+  $('text').innerHTML = `<h2>${s.h}</h2>${s.p}`;
+  $('next').hidden = i === steps.length - 1;
+  $('answer').hidden = i === steps.length - 1;
+  setCode(S.code[i] ?? s.start); $('copy').hidden = i !== steps.length - 1; aim(); drawNav(); go(false);
+}
+
+addEventListener('message', e => {
+  const d = e.data, v = e.source === $('view').contentWindow, t = e.source === $('test').contentWindow;
+  if (!(v || t) || !d || !d.game || d.id !== run) return;
+  if (d.err && !checked) return; // no nagging while you are still typing
+  if (d.err && !error) { errLine = d.line > 1 ? d.line : 0; lines(); error = (errLine ? `Line ${errLine}: ` : '') + plain(d.err.replace(/^Uncaught (Error: )?/, '')); }
+  if (t && d.r) result = d.r;
+  drawOut();
+});
+$('nav').onclick = e => { const b = e.target.closest('button'); if (b) open(+b.dataset.i); };
+$('next').onclick = () => { open(S.at + 1); $('text').scrollIntoView({block:'nearest'}); };
+$('run').onclick = () => {
+  go(true);
+  const label = $('run').querySelector('span'); label.textContent = 'Running';
+  setTimeout(() => { label.textContent = 'Run'; }, 500);
+  if (!steps[S.at].labels.length) $('out').textContent = 'Your game is running.';
+  $('view').scrollIntoView({block:'nearest'}); };
+$('hint').onclick = () => { $('help').innerHTML = `<p>${steps[S.at].hint}</p>`; };
+$('answer').onclick = () => {
+  const from = steps[S.at].start, to = solve(steps[S.at]);
+  swap(to);
+  const was = from.split('\n'), line = to.split('\n').findIndex((l, i) => l !== was[i]); // first new line
+  $('code').scrollTop = Math.max(0, (line - 3) * 24); sync();
+};
+$('reset').onclick = () => swap(steps[S.at].start);
+$('undo').onclick = () => { setCode(stash); $('undo').hidden = true; go(false); };
+$('code').oninput = e => {
+  const t = e.target, p = t.selectionStart, c = t.value.replace(/[“”]/g, '"').replace(/[‘’]/g, "'"); // phones type curly quotes
+  if (c !== t.value) { t.value = c; t.setSelectionRange(p, p); }
+  S.code[S.at] = c; save(); errLine = 0; lines();
+  clearTimeout(typing); typing = setTimeout(() => go(false), 600); // live preview
+};
+$('code').onscroll = sync;
+$('copy').onclick = async () => {
+  const full = '<!DOCTYPE html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n<title>My game</title>\n' + LOOK + '\n</head>\n<body>\n' + $('code').value + '\n</body>\n</html>\n';
+  let ok = true; try { await navigator.clipboard.writeText(full); } catch { ok = false; }
+  $('out').textContent = ok ? 'Copied. Paste it into a file called game.html and open it in a browser.' : 'Copying is blocked here. Open the lesson in a web browser and try again.';
+};
+$('code').onkeydown = e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); go(true); } };
+$('keys').innerHTML = ['<','>','/','"','=','(',')','{','}',';','+'].map(k => `<button data-k="${esc(k)}">${esc(k)}</button>`).join('');
+$('keys').onpointerdown = e => e.preventDefault();
+$('keys').onclick = e => {
+  const k = e.target.dataset.k, t = $('code'); if (!k) return;
+  t.focus(); t.setRangeText(k, t.selectionStart, t.selectionEnd, 'end'); t.dispatchEvent(new Event('input'));
+};
+
+const start = d => {
+  let old = d && d.code ? d : null;
+  if (!old) try { old = JSON.parse(localStorage.getItem('make-a-game')); } catch {}
+  if (old && old.code && steps[old.at]) S = {at:old.at, code:old.code, ok:old.ok || {}, v:2};
+  open(S.at);
+};
+const hot = window.claude?.hot;
+hot?.snapshot?.(() => S);
+if (hot?.ready) hot.ready(start); else start(hot?.data);
+}
+</script>
+</body>
+</html>
