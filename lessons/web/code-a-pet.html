@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Code a pet</title>
-<meta name="claude:search" content="An interactive beginner coding lesson for HTML and JavaScript. You type code in an editor, run it, and see a virtual pet cat change beside it, with each step checked for you. Bright yellow and plum page with nine short steps, hints and answers. Similar to a Codecademy exercise or a coding playground.">
+<meta name="claude:search" content="An interactive beginner coding lesson for HTML and JavaScript. You type code in an editor, run it, and see a virtual pet cat change beside it, with each step checked for you. Bright yellow and plum page with eleven short steps, hints and answers. Similar to a Codecademy exercise or a coding playground.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700&family=Nunito:wght@400;700&display=swap">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#ffd23f,#2b1036);--ink:light-dark(#2b1036,#fff1c9);--btn:light-dark(#2b1036,#ffd23f);--btnink:light-dark(#fff,#2b1036);--hot:#d92b4b;--ed:#2b1036;--edge:light-dark(#2b1036,#7d5a90)}
@@ -29,9 +29,14 @@ main{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:20px 
 code{font:.92em ui-monospace,Menlo,Consolas,monospace;background:light-dark(#fff3c0,#472456);padding:1px 5px;border-radius:5px;overflow-wrap:anywhere}
 pre{overflow-x:auto;margin:0 0 10px;padding:12px 14px;border-radius:10px;background:light-dark(#fff3c0,#472456)}pre code{padding:0;background:none}
 .ed{display:flex;background:var(--ed);border:2px solid var(--edge);border-radius:14px;overflow:hidden;height:400px}
-#nums,#code{font:16px/24px ui-monospace,Menlo,Consolas,monospace;padding:14px 10px;margin:0}
+#nums,#code,#paint{font:16px/24px ui-monospace,Menlo,Consolas,monospace;padding:14px 10px;margin:0}
 #nums{color:#b79cc4;text-align:right;overflow:hidden;white-space:pre;flex:none;background:none;border-radius:0}
-#code{flex:1;border:0;background:transparent;color:#fff1c9;resize:none;white-space:pre;overflow:auto;caret-color:#ffd23f}
+.pad{position:relative;flex:1;overflow:hidden}
+#nums b{color:#fff;background:var(--hot);border-radius:4px;padding:0 3px;margin-right:-3px}
+#paint{position:absolute;inset:0;overflow:hidden;white-space:pre;background:none;border-radius:0;color:#fff1c9;pointer-events:none}
+#paint .t{color:#ff9fb0}#paint .s{color:#ffd23f}#paint .k{color:#8fd8ff}#paint .c{color:#b79cc4}#paint .h{background:#ffd23f;color:#2b1036;border-radius:4px}
+.fish{position:fixed;z-index:9;font-size:30px;pointer-events:none}
+#code{position:absolute;inset:0;width:100%;height:100%;border:0;background:transparent;color:transparent;resize:none;white-space:pre;overflow:auto;caret-color:#ffd23f}
 #code:focus-visible{outline-offset:-3px}
 .row{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 #keys{display:none}#keys button{min-width:44px;padding:0 8px;font-family:ui-monospace,monospace}
@@ -48,7 +53,7 @@ iframe{display:block;width:100%;height:400px;border:2px solid var(--edge);border
 <main>
   <section id="text" aria-live="polite"></section>
   <section>
-    <div class="ed"><pre id="nums" aria-hidden="true"></pre><textarea id="code" aria-label="Your code" wrap="off" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off"></textarea></div>
+    <div class="ed"><pre id="nums" aria-hidden="true"></pre><div class="pad"><pre id="paint" aria-hidden="true"></pre><textarea id="code" aria-label="Your code" wrap="off" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off"></textarea></div></div>
     <div class="row" id="keys" aria-label="Symbol keys"></div>
     <div class="row"><button class="go" id="run">Run my code</button><button id="hint">Hint</button><button id="answer">Show answer</button><button id="reset">Start over</button><button id="undo" hidden>Bring back my code</button></div>
     <div id="help" aria-live="polite"></div>
@@ -56,7 +61,7 @@ iframe{display:block;width:100%;height:400px;border:2px solid var(--edge);border
   <section>
     <iframe id="view" title="Your page, running" sandbox="allow-scripts"></iframe>
     <div id="out" aria-live="polite"></div>
-    <div class="row"><button id="next">Next step</button></div>
+    <div class="row"><button id="next">Next step</button><button id="copy" hidden>Copy my page</button></div>
   </section>
 </main>
 <iframe id="test" title="Checker" sandbox="allow-scripts" aria-hidden="true" tabindex="-1"></iframe>
@@ -82,6 +87,10 @@ const click = body => `feed.addEventListener("click", function () {\n${body}\n})
 const COUNT = `  meals = meals + 1;\n  message.textContent = "Meals: " + meals;`;
 const IF = `  if (meals >= 3) {\n    pet.textContent = "😴";\n  }`;
 const LOOP = `  let fish = "";\n  for (let i = 1; i <= meals; i++) {\n    fish = fish + "🐟";\n  }\n  bowl.textContent = fish;`;
+
+const STYLEHOLE = '/* Write your style here */';
+const FEED0 = `  hunger = 0;\n  message.textContent = "Hunger: " + hunger;`;
+const TICK = `setInterval(function () {\n  hunger = hunger + 1;\n  message.textContent = "Hunger: " + hunger;\n}, 1000);`;
 
 // Each step: title, text, starter, answer (fills the hole), hint, labels + a check that runs inside the learner's page.
 const steps = [
@@ -117,14 +126,22 @@ const steps = [
   start: page(BTN + '\n<p>\n  <input id="box" placeholder="New name">\n  <button id="rename">Rename</button>\n</p>', find('message','feed','title','box','rename') + '\nlet meals = 0;\n\n' + click(COUNT) + '\n\n' + HOLE), ans:'rename.addEventListener("click", function () {\n  title.textContent = box.value;\n});',
   hint:'Look at how <code>feed.addEventListener</code> works just above, and start yours with <code>rename</code>.',
   labels:['The name waits for a click','Rename uses the words in the box'], test: q => { const h = q('#title'), a = h.textContent; q('#box').value = 'Biscuit'; const w = h.textContent === a; q('#rename').click(); return [w, h.textContent.trim() === 'Biscuit']; }},
- {h:'Now make it yours', p:`<p>You've used tags, ids, functions, variables, <code>if</code>, loops and inputs. There are no checks here: this is your own page to play with.</p><p><strong>Ideas:</strong> add a Play button that wakes your pet up. Make it feel sick after 6 meals. Add a Start again button that sets <code>meals</code> back to 0.</p>`,
-  start: page(BTN + '\n<p id="bowl"></p>', find('message','feed','pet','bowl') + '\nlet meals = 0;\n\n' + click(COUNT + '\n' + IF + '\n\n' + LOOP)), fix:null,
+ {h:'Give it some style', p:`<p>CSS, the third language of web pages, says how things look. It goes inside <code>&lt;style&gt;</code>. First say what to style, then list the changes:</p><pre><code>body {\n  background: lightpink;\n}</code></pre><p><strong>Your turn:</strong> give your page a background colour. Try names like <code>lightblue</code>, <code>gold</code> or <code>plum</code>.</p>`,
+  start: '<style>\n/* Write your style here */\n</style>\n\n' + page(BTN, find('message','feed') + '\nlet meals = 0;\n\n' + click(COUNT)), fix: c => c.replace(STYLEHOLE, 'body {\n  background: lightpink;\n}'),
+  hint:'You need a colon after <code>background</code>, a semicolon after the colour, and both curly brackets.',
+  labels:['The background has a new colour'], test: q => [!/^(rgb\(255, 255, 255\)|rgba\(0, 0, 0, 0\))$/.test(getComputedStyle(q('body')).backgroundColor)]},
+ {h:'Turn it into a game', p:`<p>So far everything waits for a click. <code>setInterval</code> runs a function again and again by itself. The number at the end is the wait in milliseconds, so <code>1000</code> is one second.</p><pre><code>setInterval(function () {\n  // this runs every second\n}, 1000);</code></pre><p><strong>Your turn:</strong> every second, add 1 to <code>hunger</code> and show it in the message. Feed already sets it back to 0.</p>`,
+  start: page(BTN, find('message','feed') + '\nlet hunger = 0;\n\n' + click(FEED0) + '\n\n' + HOLE), ans: TICK,
+  hint:'It is the same two lines you used to count meals, with <code>hunger</code> in place of <code>meals</code>. They go inside the <code>setInterval</code> function.',
+  labels:['Hunger goes up by itself','Feed brings it back to 0'], test: async q => { const n = () => +(q('#message').textContent.match(/\d+/) || [0])[0]; for (let i = 0; i < 12 && !n(); i++) await new Promise(r => setTimeout(r, 100)); const up = n() > 0; q('#feed').click(); return [up, up && n() === 0]; }},
+ {h:'Now make it yours', p:`<p>You've used tags, ids, functions, variables, <code>if</code>, loops, inputs, styles and timers. There are no checks here: this is your own page to play with.</p><p><strong>Ideas:</strong> add a Play button that cheers your pet up. Make hunger go up faster over time. Count how many seconds your pet stays happy, and try to beat your record.</p><p>Copy my page gives you the whole page. Paste it into a file called <code>pet.html</code> and open it in a browser: it works without this lesson.</p>`,
+  start: '<style>\nbody {\n  background: lightpink;\n}\n</style>\n\n' + page(BTN, find('message','feed','pet') + '\nlet hunger = 0;\n\n' + click(FEED0 + '\n  pet.textContent = "😺";') + '\n\n' + TICK.replace('\n}, 1000', '\n  if (hunger >= 5) {\n    pet.textContent = "😿";\n  }\n}, 1000')), fix:null,
   hint:'For a Play button: add the tag with an id, find it with <code>getElementById</code>, then give it a click function that sets <code>pet.textContent</code>.',
   labels:[], test: () => []}
 ];
 const solve = s => s.fix ? s.fix(s.start) : s.start.replace(HOLE, () => s.ans);
 
-let S = {at:0, code:{}, ok:{}}, stash = null, run = 0, timer, result = null, error = null;
+let S = {at:0, code:{}, ok:{}, v:2}, checked = false, errLine = 0, typing, stash = null, run = 0, timer, result = null, error = null;
 const save = () => { try { localStorage.setItem('code-a-pet', JSON.stringify(S)); } catch {} };
 
 const LOOK = '<style>body{margin:0;padding:20px;text-align:center;font:18px/1.4 system-ui,sans-serif;background:#fff;color:#2b1036}h1{margin:0}#pet{font-size:96px;line-height:1.1;margin:8px}button,input{font:inherit;padding:8px 14px;margin:3px;border-radius:10px;border:2px solid #2b1036;max-width:100%}button{background:#ffd23f;color:#2b1036;cursor:pointer}</style>';
@@ -135,7 +152,9 @@ function doc(code, id, test) {
   const boot = `const id=${id},say=o=>parent.postMessage({...o,id,pet:1},'*');let n=0;
     window.__tick=()=>{if(!n)setTimeout(()=>n=0);if(++n>50000)throw Error('This loop never stops. Check its condition.')};
     addEventListener('error',e=>say({err:e.message,line:e.lineno}));
-    ${test ? `addEventListener('load',()=>{let r;try{r=(${test})(s=>document.querySelector(s))}catch(e){r=[]}say({r})});` : ''}`;
+    ${test ? `const si=setInterval;window.setInterval=(f,t)=>si(f,t/10);
+    addEventListener('load',async()=>{let r;try{r=await(${test})(s=>document.querySelector(s))}catch(e){r=[]}say({r})});`
+    : `addEventListener('load',()=>{const p=document.querySelector('#pet');if(p&&!matchMedia('(prefers-reduced-motion:reduce)').matches)new MutationObserver(()=>p.animate([{transform:'none'},{transform:'translateY(-22px) scale(1.1)'},{transform:'none'}],320)).observe(p,{childList:true,characterData:true,subtree:true})});`}`;
   return '<!DOCTYPE html><meta charset="utf-8">' + LOOK + '<script>{' + boot.replace(/\n\s*/g,' ') + '}<\/script>' + code;
 }
 
@@ -147,16 +166,55 @@ function drawOut() {
   $('out').innerHTML = (error ? `<p id="err">${esc(error)}</p>` : '') +
     (result ? `<ul>${s.labels.map((l, i) => `<li><b>${result[i] ? 'Done' : 'Not yet'}</b>${l}</li>`).join('')}</ul>` : '') +
     (pass ? '<p><strong>That works! Try it in your page, then go on.</strong></p>' : '');
-  if (pass && !S.ok[S.at]) { S.ok[S.at] = 1; save(); drawNav(); }
+  if (pass && !S.ok[S.at]) { S.ok[S.at] = 1; save(); drawNav(); party(); }
   $('next').className = pass ? 'win' : '';
 }
+// Colour the code: a painted copy sits behind the see-through text box.
+const paint = c => c.replace(/(\/\/ Write your code here|\/\* Write your style here \*\/)|(\/\/.*|\/\*[\s\S]*?\*\/|<!--[\s\S]*?-->)|("[^"\n]*"?)|(<\/?[a-z][\w-]*|\/?>(?=[^=]|$)(?! *\d))|\b(const|let|function|if|else|for|while|return|true|false)\b|[&<>]/gi,
+  (m, h, c, s, t, k) => { const n = h ? 'h' : c ? 'c' : s ? 's' : t ? 't' : k ? 'k' : ''; return n ? `<span class="${n}">${esc(m)}</span>` : esc(m); });
 function lines() {
-  $('nums').textContent = $('code').value.split('\n').map((_, i) => i + 1).join('\n') + '\n\n';
-  $('nums').scrollTop = $('code').scrollTop;
+  const c = $('code').value;
+  $('nums').innerHTML = c.split('\n').map((_, i) => i + 1 === errLine ? `<b>${i + 1}</b>` : i + 1).join('\n') + '\n\n';
+  $('paint').innerHTML = paint(c) + '\n\n';
+  sync();
+}
+function sync() {
+  $('nums').scrollTop = $('paint').scrollTop = $('code').scrollTop;
+  $('paint').scrollLeft = $('code').scrollLeft;
+}
+// Bring the line to edit into view and select it, so typing replaces it.
+function aim() {
+  const t = $('code'), c = t.value, h = [HOLE, STYLEHOLE].find(x => c.includes(x)), i = h ? c.indexOf(h) : -1;
+  t.scrollLeft = 0;
+  t.scrollTop = i < 0 ? 0 : Math.max(0, (c.slice(0, i).split('\n').length - 7) * 24);
+  if (i >= 0) t.setSelectionRange(i, i + h.length);
+  sync();
+}
+function party() {
+  if (matchMedia('(prefers-reduced-motion:reduce)').matches) return;
+  const b = $('view').getBoundingClientRect();
+  for (let i = 0; i < 14; i++) {
+    const f = document.createElement('span'); f.className = 'fish'; f.textContent = '🐟'; f.setAttribute('aria-hidden', 'true');
+    f.style.left = b.left + b.width / 2 - 15 + 'px'; f.style.top = b.top + b.height / 2 + 'px'; document.body.append(f);
+    const x = (i / 13 - .5) * b.width * .9, y = -80 - (i * 53 % 110);
+    f.animate([{transform:'none',opacity:1},{transform:`translate(${x * .6}px,${y}px) rotate(${x}deg)`,opacity:1,offset:.4},{transform:`translate(${x}px,170px) rotate(${x * 2}deg)`,opacity:0}], {duration:1300,easing:'ease-out'}).onfinish = () => f.remove();
+  }
+}
+// Say what a browser error usually means.
+function plain(m) {
+  let x;
+  if (x = m.match(/(\w+) is not defined|Can't find variable: (\w+)/)) return `JavaScript doesn't know "${x[1] || x[2]}". Check the spelling and capitals. If it's text to show, put quotes around it.`;
+  if (/Invalid or unexpected token|unterminated|string literal|Unexpected EOF/i.test(m)) return 'Something here is not closed. Check for a missing quote " at the end of your text.';
+  if (/missing \)|end of input|Unexpected token|Unexpected identifier|missing \}/i.test(m)) return 'The punctuation is off here or on the line above. Check that every ( and { has its partner, and that text is in quotes.';
+  if (/ of null|null is not/i.test(m)) return 'This line uses something that is not on the page. Check that the id matches exactly.';
+  if (/constant|readonly/i.test(m)) return 'A const cannot be changed. Use let for a value that changes.';
+  if (/is not a function/i.test(m)) return 'That command does not exist. Check its spelling and capital letters.';
+  return m;
 }
 function setCode(c) { $('code').value = c; S.code[S.at] = c; save(); lines(); }
-function swap(c) { stash = $('code').value; setCode(c); $('undo').hidden = false; go(false); }
+function swap(c) { stash = $('code').value; setCode(c); $('undo').hidden = false; aim(); go(false); }
 function go(check) {
+  clearTimeout(typing); checked = check; errLine = 0; lines();
   const c = $('code').value; run++; result = error = null; clearTimeout(timer); drawOut();
   $('view').srcdoc = doc(c, run);
   if (check && steps[S.at].labels.length) {
@@ -170,13 +228,14 @@ function open(i) {
   $('text').innerHTML = `<h2>${s.h}</h2>${s.p}`;
   $('next').hidden = i === steps.length - 1;
   $('answer').hidden = i === steps.length - 1;
-  setCode(S.code[i] ?? s.start); $('code').scrollTop = 0; drawNav(); go(false);
+  setCode(S.code[i] ?? s.start); $('copy').hidden = i !== steps.length - 1; aim(); drawNav(); go(false);
 }
 
 addEventListener('message', e => {
   const d = e.data, v = e.source === $('view').contentWindow, t = e.source === $('test').contentWindow;
   if (!(v || t) || !d || !d.pet || d.id !== run) return;
-  if (d.err) error = (d.line > 1 ? `Line ${d.line}: ` : '') + d.err.replace(/^Uncaught (Error: )?/, '');
+  if (d.err && !checked) return; // no nagging while you are still typing
+  if (d.err && !error) { errLine = d.line > 1 ? d.line : 0; lines(); error = (errLine ? `Line ${errLine}: ` : '') + plain(d.err.replace(/^Uncaught (Error: )?/, '')); }
   if (t && d.r) result = d.r;
   drawOut();
 });
@@ -190,9 +249,15 @@ $('undo').onclick = () => { setCode(stash); $('undo').hidden = true; go(false); 
 $('code').oninput = e => {
   const t = e.target, p = t.selectionStart, c = t.value.replace(/[“”]/g, '"').replace(/[‘’]/g, "'"); // phones type curly quotes
   if (c !== t.value) { t.value = c; t.setSelectionRange(p, p); }
-  S.code[S.at] = c; save(); lines();
+  S.code[S.at] = c; save(); errLine = 0; lines();
+  clearTimeout(typing); typing = setTimeout(() => go(false), 600); // live preview
 };
-$('code').onscroll = () => { $('nums').scrollTop = $('code').scrollTop; };
+$('code').onscroll = sync;
+$('copy').onclick = async () => {
+  const full = '<!DOCTYPE html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n<title>My pet</title>\n' + LOOK + '\n</head>\n<body>\n' + $('code').value + '\n</body>\n</html>\n';
+  let ok = true; try { await navigator.clipboard.writeText(full); } catch { ok = false; }
+  $('out').textContent = ok ? 'Copied. Paste it into a file called pet.html.' : 'Copying is blocked here. Open the lesson in a web browser and try again.';
+};
 $('code').onkeydown = e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); go(true); } };
 $('keys').innerHTML = ['<','>','/','"','=','(',')','{','}',';','+'].map(k => `<button data-k="${esc(k)}">${esc(k)}</button>`).join('');
 $('keys').onpointerdown = e => e.preventDefault();
@@ -204,7 +269,11 @@ $('keys').onclick = e => {
 const start = d => {
   let old = d && d.code ? d : null;
   if (!old) try { old = JSON.parse(localStorage.getItem('code-a-pet')); } catch {}
-  if (old && old.code && steps[old.at]) S = {at:old.at, code:old.code, ok:old.ok || {}};
+  if (old && old.code && !old.v) { // the free-play step moved from 9th to 11th
+    if (old.code[8]) { old.code[10] = old.code[8]; delete old.code[8]; }
+    if (old.at === 8) old.at = 10;
+  }
+  if (old && old.code && steps[old.at]) S = {at:old.at, code:old.code, ok:old.ok || {}, v:2};
   open(S.at);
 };
 const hot = window.claude?.hot;
