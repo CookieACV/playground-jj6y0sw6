@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Game maker</title>
+<meta name="claude:search" content="A beginner game maker. Pick a catch, jump or tap game, play it straight away, then change its characters, speed and power-ups while the real HTML and JavaScript code updates beside it. Bright yellow and plum page with a playable game, a code editor and a Run button. Similar to a small Scratch or a coding playground.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700&family=Nunito:wght@400;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffd23f,#2b1036);--ink:light-dark(#2b1036,#fff1c9);--btn:light-dark(#2b1036,#ffd23f);--btnink:light-dark(#fff,#2b1036);--soft:light-dark(#fff3c0,#472456);--hot:#d92b4b;--ed:#2b1036;--edge:light-dark(#2b1036,#7d5a90)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 Nunito,system-ui,sans-serif;overflow-x:clip}
+header,main{max-width:1240px;margin:auto;padding:16px max(16px,3vw)}
+header{display:flex;flex-wrap:wrap;gap:10px 28px;align-items:center;justify-content:space-between}
+h1,h2{font-family:"Baloo 2",Nunito,sans-serif;line-height:1.05;margin:0}
+h1{font-size:34px}h2{font-size:25px;margin:22px 0 10px}
+p{margin:8px 0}
+nav,.row{display:flex;flex-wrap:wrap;gap:8px}
+button,select{font:700 16px Nunito,system-ui,sans-serif;min-height:44px;padding:8px 18px;border-radius:22px;border:2px solid var(--edge);background:transparent;color:var(--ink);cursor:pointer}
+button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+nav button[aria-pressed=true]{background:var(--btn);border-color:var(--btn);color:var(--btnink)}
+main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:0 28px;align-items:start;padding-bottom:48px}
+iframe{display:block;width:100%;height:452px;border:2px solid var(--edge);border-radius:14px;background:#2b1036}
+#set{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 14px}
+#set label{display:grid;gap:3px;font-weight:700}
+#set select{width:100%;background:var(--soft);border-radius:10px;padding:6px 10px}
+#set input{width:100%;height:44px;accent-color:var(--hot);margin:0}
+#ups{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#ups button{text-align:left;border-radius:14px;padding:10px 14px;font-weight:400;line-height:1.3}
+#ups strong{display:block}
+#ups button[aria-pressed=true]{background:var(--btn);border-color:var(--btn);color:var(--btnink)}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 8px 8px 16px;background:var(--ed);color:#fff1c9;border:2px solid var(--edge);border-bottom:0;border-radius:14px 14px 0 0}
+#run{display:flex;align-items:center;justify-content:center;gap:10px;min-width:130px;min-height:48px;font-size:20px;background:var(--hot);border-color:var(--hot);color:#fff}
+.ed{display:flex;background:var(--ed);border:2px solid var(--edge);border-radius:0 0 14px 14px;overflow:hidden;height:560px}
+#nums,#code,#paint{font:16px/24px ui-monospace,Menlo,Consolas,monospace;padding:14px 10px;margin:0}
+#nums{color:#b79cc4;text-align:right;overflow:hidden;white-space:pre;flex:none}
+#nums b{color:#fff;background:var(--hot);border-radius:4px}#nums i{font-style:normal;color:#2b1036;background:#ffd23f}
+.pad{position:relative;flex:1;overflow:hidden}
+#paint{position:absolute;inset:0;overflow:hidden;white-space:pre;color:#fff1c9;pointer-events:none}
+#paint .t{color:#ff9fb0}#paint .s{color:#ffd23f}#paint .k{color:#8fd8ff}#paint .c{color:#b79cc4}
+#code{position:absolute;inset:0;width:100%;height:100%;border:0;background:transparent;color:transparent;caret-color:#ffd23f;resize:none;white-space:pre;overflow:auto}
+#code:focus-visible{outline-offset:-3px}
+#keys{display:none;margin-top:10px}#keys button{min-width:44px;padding:0 8px;font-family:ui-monospace,monospace}
+@media(pointer:coarse){#keys{display:flex}}
+#say{min-height:28px;margin:10px 0}#say.bad{padding:10px 14px;border-radius:10px;background:var(--hot);color:#fff}
+#codeside .row:last-child{margin-top:12px}
+@media(max-width:680px){main{grid-template-columns:minmax(0,1fr)}.ed{height:440px}#codeside{margin-top:24px}}
+</style>
+</head>
+<body>
+<header><h1>Game maker</h1><nav id="nav" aria-label="Pick a game"></nav></header>
+<main>
+  <section>
+    <iframe id="view" title="Your game" sandbox="allow-scripts"></iframe>
+    <p id="how"></p>
+    <h2>Change your game</h2>
+    <div id="set"></div>
+    <h2>Add power-ups</h2>
+    <div id="ups"></div>
+  </section>
+  <section id="codeside">
+    <div class="bar"><strong>Your game's code</strong><button id="run"><svg width="16" height="18" viewBox="0 0 16 18" aria-hidden="true"><path d="M1 1l14 8-14 8z" fill="currentColor"/></svg>Run</button></div>
+    <div class="ed"><div id="nums" aria-hidden="true"></div><div class="pad"><div id="paint" aria-hidden="true"></div><textarea id="code" aria-label="Your game's code" wrap="off" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off"></textarea></div></div>
+    <div class="row" id="keys" aria-label="Symbol keys"></div>
+    <p id="say" aria-live="polite">Everything you change on the left also changes this code. You can type in it too.</p>
+    <div class="row"><button id="copy">Copy my game</button><button id="reset">Start over</button><button id="undo" hidden>Undo start over</button></div>
+  </section>
+</main>
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+// All three games share this shape. "ADD" comments mark where power-ups go.
+const game = o => `<canvas id="game" width="400" height="440"></canvas>
+
+<script>
+// SETTINGS: change these first
+${o.set}
+
+// THINGS THE GAME REMEMBERS
+const canvas = document.getElementById("game");
+const pen = canvas.getContext("2d");
+let score = 0;
+let over = true;
+let text = "Tap to play";
+let wait = 99;
+let frame = 0;
+let items = [];
+${o.vars}
+// ADD: variables
+
+// Draw an emoji
+function draw(face, atX, atY) {
+  pen.font = "44px sans-serif";
+  pen.fillText(face, atX, atY);
+}
+
+// Write words
+function write(words, atY) {
+  pen.font = "bold 24px sans-serif";
+  pen.strokeText(words, 200, atY);
+  pen.fillText(words, 200, atY);
+}
+
+function point() {
+  score = score + 1;
+  // ADD: when you score
+}
+
+function hit() {
+  // ADD: when you get hit
+  over = true;
+  text = "Game over! Tap to play again";
+}
+
+function restart() {
+  score = 0;
+  over = false;
+  wait = 0;
+  frame = 0;
+  items = [];
+  // ADD: when a new game starts
+}
+
+// This runs 50 times every second
+function loop() {
+  pen.fillStyle = sky;
+  pen.fillRect(0, 0, 400, 440);
+  pen.fillStyle = "white";
+  pen.strokeStyle = "black";
+  pen.lineWidth = 5;
+  pen.textAlign = "center";
+  pen.textBaseline = "middle";
+  write("Score: " + score, 26);
+  // ADD: every frame
+
+  if (over) {
+    wait = wait + 1;
+    write(text, 220);
+    return;
+  }
+  frame = frame + 1;
+
+${o.loop}
+}
+
+${o.input}
+
+setInterval(loop, 20);
+<\/script>
+`;
+
+const games = {
+ catch: {name:'Catch game', how:'Move your mouse or finger to catch things. Arrow keys work too, after you click the game.', code: game({
+  set:'let hero = "🐱";\nlet thing = "🐟";\nlet enemy = "💣";\nlet sky = "skyblue";\nlet speed = 4;',
+  vars:'let x = 200;',
+  loop:`  // Drop something new from the top
+  if (frame % 35 === 0) {
+    items.push({ x: 30 + Math.random() * 340, y: -20, bad: Math.random() < 0.35 });
+  }
+
+  draw(hero, x, 395);
+
+  // Move everything down, and check if you caught it
+  for (const item of items) {
+    item.y = item.y + speed;
+    draw(item.bad ? enemy : thing, item.x, item.y);
+    if (Math.abs(item.x - x) < 38 && Math.abs(item.y - 395) < 30) {
+      item.y = 999;
+      if (item.bad) {
+        hit();
+      } else {
+        point();
+      }
+    }
+  }
+  items = items.filter(item => item.y < 480);`,
+  input:`// Move with a mouse or finger
+canvas.addEventListener("pointermove", function (event) {
+  x = event.offsetX * 400 / canvas.clientWidth;
+});
+
+// Move with the arrow keys
+document.addEventListener("keydown", function (event) {
+  if (event.key === "ArrowLeft") {
+    x = Math.max(20, x - 30);
+  }
+  if (event.key === "ArrowRight") {
+    x = Math.min(380, x + 30);
+  }
+});
+
+canvas.addEventListener("pointerdown", function () {
+  if (over && wait > 25) {
+    restart();
+  }
+});`})},
+ jump: {name:'Jump game', how:'Tap the game to jump. The space bar works too, after you click the game.', code: game({
+  set:'let hero = "🐸";\nlet thing = "⭐";\nlet enemy = "🌵";\nlet sky = "peachpuff";\nlet speed = 5;\nlet jump = 14;',
+  vars:'let y = 370;\nlet fall = 0;',
+  loop:`  // The ground
+  pen.fillStyle = "sienna";
+  pen.fillRect(0, 394, 400, 46);
+
+  // Send something new from the right
+  if (frame % 65 === 0) {
+    const bad = Math.random() < 0.6;
+    items.push({ x: 430, y: bad ? 370 : 260, bad: bad });
+  }
+
+  // Fall back down to the ground
+  fall = fall + 0.8;
+  y = Math.min(370, y + fall);
+  draw(hero, 80, y);
+
+  // Move everything left, and check if you touched it
+  for (const item of items) {
+    item.x = item.x - speed;
+    draw(item.bad ? enemy : thing, item.x, item.y);
+    if (Math.abs(item.x - 80) < 32 && Math.abs(item.y - y) < 34) {
+      item.x = -999;
+      if (item.bad) {
+        hit();
+      } else {
+        point();
+      }
+    }
+  }
+  items = items.filter(item => item.x > -40);`,
+  input:`function press() {
+  if (over && wait > 25) {
+    restart();
+  } else if (y >= 370) {
+    fall = -jump;
+  }
+}
+
+canvas.addEventListener("pointerdown", press);
+document.addEventListener("keydown", function (event) {
+  if (event.key === " ") {
+    event.preventDefault();
+    press();
+  }
+});`})},
+ tap: {name:'Tap game', how:'Tap the good one before it disappears. Leave the bad one alone.', code: game({
+  set:'let thing = "👾";\nlet enemy = "👻";\nlet sky = "mediumpurple";\nlet speed = 4;',
+  vars:'',
+  loop:`  // When nothing is there, show something new
+  if (items.length === 0) {
+    items.push({
+      x: 40 + Math.random() * 320,
+      y: 90 + Math.random() * 290,
+      bad: Math.random() < 0.3,
+      time: 240 / speed
+    });
+  }
+
+  // Count down, and check if you were too slow
+  for (const item of items) {
+    draw(item.bad ? enemy : thing, item.x, item.y);
+    item.time = item.time - 1;
+    if (item.time < 0) {
+      items = [];
+      if (!item.bad) {
+        hit();
+      }
+    }
+  }`,
+  input:`canvas.addEventListener("pointerdown", function (event) {
+  const tapX = event.offsetX * 400 / canvas.clientWidth;
+  const tapY = event.offsetY * 440 / canvas.clientHeight;
+  if (over) {
+    if (wait > 25) {
+      restart();
+    }
+    return;
+  }
+  for (const item of items) {
+    if (Math.abs(item.x - tapX) < 36 && Math.abs(item.y - tapY) < 36) {
+      items = [];
+      if (item.bad) {
+        hit();
+      } else {
+        point();
+      }
+    }
+  }
+});`}).replace('let items = [];\n\n','let items = [];\n')}
+};
+
+const V = 'variables', P = 'when you score', H = 'when you get hit', F = 'every frame', N = 'when a new game starts';
+const ups = [
+ {n:'Three lives', d:'Get hit three times before it ends', c:{[V]:'let lives = 3;', [H]:'lives = lives - 1;\nif (lives > 0) {\n  return;\n}', [F]:'write("Lives: " + lives, 86);', [N]:'lives = 3;'}},
+ {n:'Speed up', d:'A little faster with every point', c:{[V]:'let startSpeed = speed;', [P]:'speed = speed + 0.2;', [N]:'speed = startSpeed;'}},
+ {n:'Best score', d:'Remembers your record until you run it again', c:{[V]:'let best = 0;', [P]:'if (score > best) {\n  best = score;\n}', [F]:'write("Best: " + best, 56);'}},
+ {n:'Win the game', d:'Reach 15 points to win', c:{[P]:'if (score >= 15) {\n  over = true;\n  text = "You win! Tap to play again";\n}'}},
+ {n:'Night time', d:'The sky goes dark at 5 points', c:{[V]:'let daySky = sky;', [P]:'if (score >= 5) {\n  sky = "midnightblue";\n}', [N]:'sky = daySky;'}},
+ {n:'Sounds', d:'A beep when you score or get hit', c:{[V]:'const sound = new AudioContext();\nfunction beep(note) {\n  const wave = sound.createOscillator();\n  wave.frequency.value = note;\n  wave.connect(sound.destination);\n  wave.start();\n  wave.stop(sound.currentTime + 0.1);\n}', [P]:'beep(700);', [H]:'beep(150);', [N]:'sound.resume();'}}
+];
+const picks = {
+ hero:['Player',['🐱','🐸','🐶','🦖','🚀','🧙','🤖','🏎️']],
+ thing:['Good thing',['🐟','⭐','🍕','💎','🍩','🪙','👾','🎈']],
+ enemy:['Bad thing',['💣','🌵','👻','🔥','🦈','🕷️','☄️','🧟']],
+ sky:['Background',['skyblue','peachpuff','mediumpurple','lightgreen','hotpink','tomato','black']]
+};
+
+let S = {at:'catch', code:{}}, old = null, run = 0, typing, checked = false, errLine = 0, fresh = [];
+const save = () => { try { localStorage.setItem('game-maker', JSON.stringify(S)); } catch {} };
+const say = (m, bad) => { $('say').textContent = m; $('say').className = bad ? 'bad' : ''; if (bad) $('say').scrollIntoView({block:'nearest'}); };
+const LOOK = '<style>body{margin:0;background:#2b1036;text-align:center;font-family:sans-serif;color:#fff}canvas{display:block;margin:auto;max-width:100%;touch-action:none;cursor:pointer}</style>';
+
+// Everything added goes on line 1, so error line numbers match the editor.
+function doc(code) {
+  code = code.replace(/(<script\b[^>]*>)([\s\S]*?)(<\/script>)/gi, (_, a, js, z) => a + js.replace(/\b(?:for|while)\s*\([^{}]*?\)\s*\{/g, m => m + '__tick();') + z);
+  const boot = `const say=o=>parent.postMessage({...o,id:${run},game:1},'*');let n=0;window.__tick=()=>{if(!n)setTimeout(()=>n=0);if(++n>50000)throw Error('This loop never stops. Check its condition.')};addEventListener('error',e=>say({err:e.message,line:e.lineno}));`;
+  return '<!DOCTYPE html><meta charset="utf-8">' + LOOK + '<script>{' + boot + '}<\/script>' + code;
+}
+function plain(m) {
+  let x;
+  if (x = m.match(/(\w+) is not defined|Can't find variable: (\w+)/)) return `JavaScript doesn't know "${x[1] || x[2]}". Check the spelling and capitals. If it's text, put quotes around it.`;
+  if (x = m.match(/'(\w+)' has already been declared|duplicate variable.*'(\w+)'/)) return `"${x[1] || x[2]}" is made twice. Remove one of the let or const lines.`;
+  if (/Invalid or unexpected token|unterminated|string literal|Unexpected EOF/i.test(m)) return 'Something here is not closed. Check for a missing quote " at the end of your text.';
+  if (/missing \)|end of input|Unexpected token|Unexpected identifier|missing \}/i.test(m)) return 'The punctuation is off here or on the line above. Check that every ( and { has its partner.';
+  if (/ of null|null is not/i.test(m)) return 'This line uses something that is not on the page. Check that the id matches exactly.';
+  if (/constant|readonly/i.test(m)) return 'A const cannot be changed. Use let for a value that changes.';
+  if (/is not a function/i.test(m)) return 'That command does not exist. Check its spelling and capital letters.';
+  return m;
+}
+const paint = c => c.replace(/(\/\/.*|\/\*[\s\S]*?\*\/|<!--[\s\S]*?-->)|("[^"\n]*"?)|(<\/?[a-z][\w-]*)|\b(const|let|function|if|else|for|of|while|return|true|false|new)\b|[&<>]/gi,
+  (m, c, s, t, k) => { const n = c ? 'c' : s ? 's' : t ? 't' : k ? 'k' : ''; return n ? `<span class="${n}">${esc(m)}</span>` : esc(m); });
+function lines() {
+  const c = $('code').value;
+  $('nums').innerHTML = c.split('\n').map((_, i) => i + 1 === errLine ? `<b>${i + 1}</b>` : fresh.includes(i + 1) ? `<i>${i + 1}</i>` : i + 1).join('\n') + '\n\n';
+  $('paint').innerHTML = paint(c) + '\n\n';
+  sync();
+}
+function sync() {
+  $('nums').scrollTop = $('paint').scrollTop = $('code').scrollTop;
+  $('paint').scrollLeft = $('code').scrollLeft;
+}
+const showLine = n => { $('code').scrollLeft = 0; $('code').scrollTop = Math.max(0, (n - 5) * 24); sync(); };
+
+// Power-ups are plain text added under the matching ADD comment.
+const spot = w => new RegExp('^( *)// ADD: ' + w + '$', 'm');
+const pad = (t, sp) => t.split('\n').map(l => sp + l).join('\n');
+const has = (c, u) => Object.values(u.c).every(t => [ '', '  ' ].some(sp => c.includes('\n' + pad(t, sp) + '\n')));
+function toggle(u) {
+  let c = $('code').value; fresh = [];
+  if (has(c, u)) {
+    for (const t of Object.values(u.c)) for (const sp of ['  ', '']) { const s = '\n' + pad(t, sp) + '\n'; if (c.includes(s)) { c = c.replace(s, () => '\n'); break; } }
+    setCode(c); go(false); return say(u.n + ' removed.');
+  }
+  const gone = Object.keys(u.c).filter(w => !spot(w).test(c));
+  if (gone.length) return say(`Can't add this: the comment "// ADD: ${gone[0]}" is missing from your code. Put it back, or press Start over.`, true);
+  for (const [w, t] of Object.entries(u.c)) c = c.replace(spot(w), (m, sp) => m + '\n' + pad(t, sp));
+  const all = c.split('\n');
+  for (const [w, t] of Object.entries(u.c)) { const at = all.findIndex(l => l.trim() === '// ADD: ' + w); t.split('\n').forEach((_, i) => fresh.push(at + 2 + i)); }
+  setCode(c); go(false); showLine(Math.min(...fresh));
+  say(`${u.n} added. The new lines have yellow numbers: ${Object.keys(u.c).length} ${Object.keys(u.c).length > 1 ? 'places' : 'place'} in your code.`);
+}
+
+// The controls read and write the "let" lines at the top of the code.
+const read = (c, k) => (c.match(new RegExp(`^let ${k} = "?([^";\\n]*)"?;`, 'm')) || [])[1];
+function write(k, v) {
+  const c = $('code').value; fresh = [];
+  const next = c.replace(new RegExp(`^let ${k} = .*$`, 'm'), () => `let ${k} = ${isNaN(v) ? `"${v}"` : v};`);
+  fresh = [next.split('\n').findIndex(l => l.startsWith(`let ${k} =`)) + 1];
+  setCode(next); go(false); showLine(fresh[0]);
+  say(`Line ${fresh[0]} of your code changed.`);
+}
+function panel() {
+  const c = $('code').value, was = document.activeElement?.id;
+  $('nav').innerHTML = Object.entries(games).map(([k, g]) => `<button data-g="${k}" aria-pressed="${k === S.at}">${g.name}</button>`).join('');
+  $('set').innerHTML = Object.entries(picks).map(([k, [label, list]]) => {
+    const v = read(c, k); if (v === undefined) return '';
+    return `<label>${label}<select id="set-${k}" data-k="${k}">${[...new Set([v, ...list])].map(o => `<option${o === v ? ' selected' : ''}>${esc(o)}</option>`).join('')}</select></label>`;
+  }).join('') + [['speed','Speed',1,12],['jump','Jump power',10,18]].map(([k, label, lo, hi]) => { const v = read(c, k); return v === undefined ? '' : `<label>${label}: ${esc(v)}<input type="range" id="set-${k}" data-k="${k}" min="${lo}" max="${hi}" value="${esc(v)}"></label>`; }).join('');
+  $('ups').innerHTML = ups.map((u, i) => `<button id="up-${i}" data-u="${i}" aria-pressed="${has(c, u)}"><strong>${u.n}</strong>${u.d}</button>`).join('');
+  if (was && /^(set|up)-/.test(was)) $(was)?.focus({preventScroll:true});
+}
+function setCode(c) { $('code').value = c; S.code[S.at] = c; save(); errLine = 0; lines(); panel(); }
+function go(check) {
+  clearTimeout(typing); checked = check; errLine = 0; run++; lines();
+  $('view').srcdoc = doc($('code').value);
+}
+function open(k) {
+  S.at = k; old = null; $('undo').hidden = true; fresh = [];
+  $('how').textContent = games[k].how;
+  setCode(S.code[k] ?? games[k].code); showLine(1); go(false);
+}
+
+addEventListener('message', e => {
+  const d = e.data;
+  if (e.source !== $('view').contentWindow || !d || !d.game || d.id !== run || !d.err || !checked || errLine) return;
+  errLine = d.line > 1 ? d.line : 0; lines(); if (errLine) showLine(errLine);
+  say((errLine ? `Line ${errLine}: ` : '') + plain(d.err.replace(/^Uncaught (Error: )?/, '')), true);
+});
+$('nav').onclick = e => { const k = e.target.dataset.g; if (k) { open(k); say('This is a different game with its own code. Your other games are kept.'); } };
+$('set').onchange = e => write(e.target.dataset.k, e.target.value);
+$('ups').onclick = e => { const b = e.target.closest('button'); if (b) toggle(ups[b.dataset.u]); };
+$('run').onclick = () => { fresh = []; go(true); say('Running! Tap your game to play.'); $('view').scrollIntoView({block:'nearest'}); $('view').focus({preventScroll:true}); };
+$('reset').onclick = () => { old = $('code').value; fresh = []; setCode(games[S.at].code); go(false); showLine(1); $('undo').hidden = false; say('This game is back to how it began.'); };
+$('undo').onclick = () => { setCode(old); go(false); $('undo').hidden = true; say('Your code is back.'); };
+$('copy').onclick = async () => {
+  const full = '<!DOCTYPE html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n<title>My game</title>\n' + LOOK + '\n</head>\n<body>\n' + $('code').value + '\n</body>\n</html>\n';
+  let ok = true; try { await navigator.clipboard.writeText(full); } catch { ok = false; }
+  say(ok ? 'Copied. Paste it into a file called game.html and open it in a browser.' : 'Copying is blocked here. Open this page in a web browser and try again.', !ok);
+};
+$('code').oninput = e => {
+  const t = e.target, p = t.selectionStart, c = t.value.replace(/[“”]/g, '"').replace(/[‘’]/g, "'"); // phones type curly quotes
+  if (c !== t.value) { t.value = c; t.setSelectionRange(p, p); }
+  S.code[S.at] = c; save(); errLine = 0; fresh = []; lines();
+  clearTimeout(typing); typing = setTimeout(() => { panel(); go(false); }, 700);
+};
+$('code').onscroll = sync;
+$('code').onkeydown = e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); $('run').click(); } };
+$('keys').innerHTML = ['<','>','/','"','=','(',')','{','}',';','+'].map(k => `<button data-k="${esc(k)}">${esc(k)}</button>`).join('');
+$('keys').onpointerdown = e => e.preventDefault();
+$('keys').onclick = e => {
+  const k = e.target.dataset.k, t = $('code'); if (!k) return;
+  t.focus(); t.setRangeText(k, t.selectionStart, t.selectionEnd, 'end'); t.dispatchEvent(new Event('input'));
+};
+
+try { const s = JSON.parse(localStorage.getItem('game-maker')); if (s && s.code && games[s.at]) S = s; } catch {}
+open(S.at);
+}
+</script>
+</body>
+</html>
