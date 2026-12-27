@@ -21,14 +21,16 @@ button:focus-visible,textarea:focus-visible{outline:3px solid var(--hot);outline
 nav button{width:44px;padding:0}
 nav button.ok{background:var(--btn);color:var(--btnink)}
 nav button[aria-current]{background:var(--hot);border-color:var(--hot);color:#fff}
-.go{background:var(--btn);border-color:var(--btn);color:var(--btnink)}
 .win{background:var(--hot);border-color:var(--hot);color:#fff}
 main{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:20px 28px;align-items:start;padding-bottom:48px}
 #text p{margin:0 0 10px;max-width:68ch}
 #text{grid-column:1/-1}
 code{font:.92em ui-monospace,Menlo,Consolas,monospace;background:light-dark(#fff3c0,#472456);padding:1px 5px;border-radius:5px;overflow-wrap:anywhere}
 pre{overflow-x:auto;margin:0 0 10px;padding:12px 14px;border-radius:10px;background:light-dark(#fff3c0,#472456)}pre code{padding:0;background:none}
-.ed{display:flex;background:var(--ed);border:2px solid var(--edge);border-radius:14px;overflow:hidden;height:400px}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 8px 8px 16px;background:var(--ed);color:#fff1c9;border:2px solid var(--edge);border-bottom:0;border-radius:14px 14px 0 0}
+#run{display:flex;align-items:center;justify-content:center;gap:10px;min-width:130px;min-height:48px;font-size:20px;background:var(--hot);border-color:var(--hot);color:#fff}
+#run:hover{background:#b81f3b}#run:focus-visible{outline-color:#ffd23f}
+.ed{display:flex;background:var(--ed);border:2px solid var(--edge);border-radius:0 0 14px 14px;overflow:hidden;height:400px}
 #nums,#code,#paint{font:16px/24px ui-monospace,Menlo,Consolas,monospace;padding:14px 10px;margin:0}
 #nums{color:#b79cc4;text-align:right;overflow:hidden;white-space:pre;flex:none;background:none;border-radius:0}
 .pad{position:relative;flex:1;overflow:hidden}
@@ -41,7 +43,7 @@ pre{overflow-x:auto;margin:0 0 10px;padding:12px 14px;border-radius:10px;backgro
 .row{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 #keys{display:none}#keys button{min-width:44px;padding:0 8px;font-family:ui-monospace,monospace}
 @media(pointer:coarse){#keys{display:flex}}
-iframe{display:block;width:100%;height:400px;border:2px solid var(--edge);border-radius:14px;background:#fff}
+iframe{display:block;width:100%;height:466px;border:2px solid var(--edge);border-radius:14px;background:#fff}
 #test{position:absolute;width:300px;height:300px;left:-9999px;visibility:hidden}
 #out{margin-top:12px}#out ul{list-style:none;padding:0;margin:0}#out li{padding:3px 0}#out b{display:inline-block;min-width:74px}
 #err{margin:0 0 8px;padding:10px 14px;border-radius:10px;background:var(--hot);color:#fff;overflow-wrap:anywhere}
@@ -53,9 +55,10 @@ iframe{display:block;width:100%;height:400px;border:2px solid var(--edge);border
 <main>
   <section id="text" aria-live="polite"></section>
   <section>
+    <div class="bar"><strong>Your code</strong><button id="run"><svg width="16" height="18" viewBox="0 0 16 18" aria-hidden="true"><path d="M1 1l14 8-14 8z" fill="currentColor"/></svg><span>Run</span></button></div>
     <div class="ed"><pre id="nums" aria-hidden="true"></pre><div class="pad"><pre id="paint" aria-hidden="true"></pre><textarea id="code" aria-label="Your code" wrap="off" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off"></textarea></div></div>
     <div class="row" id="keys" aria-label="Symbol keys"></div>
-    <div class="row"><button class="go" id="run">Run my code</button><button id="hint">Hint</button><button id="answer">Show answer</button><button id="reset">Start over</button><button id="undo" hidden>Bring back my code</button></div>
+    <div class="row"><button id="hint">Hint</button><button id="answer">Show answer</button><button id="reset">Start over</button><button id="undo" hidden>Bring back my code</button></div>
     <div id="help" aria-live="polite"></div>
   </section>
   <section>
@@ -94,7 +97,7 @@ const TICK = `setInterval(function () {\n  hunger = hunger + 1;\n  message.textC
 
 // Each step: title, text, starter, answer (fills the hole), hint, labels + a check that runs inside the learner's page.
 const steps = [
- {h:'Name your pet', p:`<p>HTML describes what is on a page. Most things sit between an opening tag and a closing tag, like <code>&lt;h1&gt;</code> and <code>&lt;/h1&gt;</code>. An <code>h1</code> is a big heading.</p><p><strong>Your turn:</strong> change <code>My pet</code> to a name you like, then press Run my code.</p>`,
+ {h:'Name your pet', p:`<p>HTML describes what is on a page. Most things sit between an opening tag and a closing tag, like <code>&lt;h1&gt;</code> and <code>&lt;/h1&gt;</code>. An <code>h1</code> is a big heading.</p><p><strong>Your turn:</strong> change <code>My pet</code> to a name you like, then press Run.</p>`,
   start: page('').replace('Mochi','My pet'), fix: c => c.replace('My pet','Mochi'),
   hint:'Only change the words between <code>&gt;</code> and <code>&lt;</code>. Leave the tags alone.',
   labels:['The heading has a new name'], test: q => { const t = q('h1') ? q('h1').textContent.trim() : ''; return [t !== '' && t !== 'My pet']; }},
@@ -241,7 +244,12 @@ addEventListener('message', e => {
 });
 $('nav').onclick = e => { const b = e.target.closest('button'); if (b) open(+b.dataset.i); };
 $('next').onclick = () => { open(S.at + 1); $('text').scrollIntoView({block:'nearest'}); };
-$('run').onclick = () => { go(true); $('view').scrollIntoView({block:'nearest'}); };
+$('run').onclick = () => {
+  go(true);
+  const label = $('run').querySelector('span'); label.textContent = 'Running';
+  setTimeout(() => { label.textContent = 'Run'; }, 500);
+  if (!steps[S.at].labels.length) $('out').textContent = 'Your page is running.';
+  $('view').scrollIntoView({block:'nearest'}); };
 $('hint').onclick = () => { $('help').innerHTML = `<p>${steps[S.at].hint}</p>`; };
 $('answer').onclick = () => swap(solve(steps[S.at]));
 $('reset').onclick = () => swap(steps[S.at].start);
