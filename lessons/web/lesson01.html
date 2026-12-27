@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<!-- Lesson 1: A page that reacts to you
+     Text between these arrows is a comment: the browser ignores it. -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lesson 1</title>
+</head>
+<body>
+
+  <!-- PART 1: HTML describes WHAT is on the page.
+       Most things have an opening <tag> and a closing </tag>.
+       An id is a name that JavaScript can use to find that thing. -->
+  <h1>My first web page</h1>
+
+  <p>
+    <label for="name-box">Your name:</label>
+    <input id="name-box" value="Ada">
+  </p>
+  <p>
+    <label for="age-box">Your age:</label>
+    <input id="age-box" type="number" value="12">
+  </p>
+
+  <button id="hello-button">Say hello</button>
+
+  <p id="message">Press the button!</p>
+  <ul id="squares"></ul>
+
+  <!-- PART 2: JavaScript describes what the page DOES. -->
+  <script>
+    // In JavaScript, comments start with two slashes.
+
+    // 1. Find things on the page by their id, and keep them in variables.
+    //    "const" makes a variable that always refers to the same thing.
+    const nameBox = document.getElementById("name-box");
+    const ageBox = document.getElementById("age-box");
+    const button = document.getElementById("hello-button");
+    const message = document.getElementById("message");
+    const squares = document.getElementById("squares");
+
+    // 2. A function is a group of steps with a name.
+    //    The steps wait until something runs the function.
+    function sayHello() {
+      const name = nameBox.value;
+      const age = Number(ageBox.value); // boxes hold text; Number() converts it
+
+      // 3. if / else makes a decision. { } marks which lines belong to it.
+      if (age >= 13) {
+        message.textContent = "Hello, " + name + "! You're a teenager or older.";
+      } else {
+        message.textContent = "Hello, " + name + "! Not a teenager yet.";
+      }
+
+      // 4. A loop repeats work: start at 1, continue while number <= 3,
+      //    and add 1 each time (number++).
+      squares.textContent = ""; // clear the old list first
+      for (let number = 1; number <= 3; number++) {
+        const item = document.createElement("li");
+        item.textContent = number + " squared is " + number * number;
+        squares.append(item);
+      }
+    }
+
+    // 5. Run sayHello every time the button is clicked.
+    button.addEventListener("click", sayHello);
+  </script>
+
+  <!-- YOUR TURN (edit this file, save it, then refresh the browser)
+       a) Change the text inside <h1> to your own title.
+       b) Make the loop go up to 10 instead of 3.
+       c) Add a "city" box, and make the message also say
+          "You live in <city>."  Hint: copy how the name box works. -->
+</body>
+</html>
